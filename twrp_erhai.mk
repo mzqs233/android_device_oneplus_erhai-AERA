@@ -1,7 +1,10 @@
 #
 # Copyright (C) 2025-2026 The Android Open Source Project
+# Copyright (C) 2025 SebaUbuntu's TWRP device tree generator
+# Copyright (C) 2024 The OrangeFox Recovery Project
 # Copyright (C) 2026 AERA Recovery Project contributors
 #
+# Adapted from AERA-Recovery/android_device_oneplus_dodge-AERA
 # SPDX-License-Identifier: Apache-2.0
 #
 

@@ -1,5 +1,8 @@
 #
+# Copyright (C) 2020-2025 The OrangeFox Recovery Project
 # Copyright (C) 2026 AERA Recovery Project contributors
+#
+# Adapted from AERA-Recovery/android_device_oneplus_dodge-AERA
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 

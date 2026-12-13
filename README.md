@@ -44,3 +44,8 @@ mka adbd recoveryimage
 Output: `out/target/product/erhai/recovery.img`
 
 You can also trigger the bundled [GitHub Actions workflow](.github/workflows/build.yml) directly from the **Actions** tab.
+
+## Credits
+
+- Based on [AERA-Recovery/android_device_oneplus_dodge-AERA](https://github.com/AERA-Recovery/android_device_oneplus_dodge-AERA) by the AERA Recovery Project contributors (Jonas Salo & Daniel Springer)
+- Android Open Source Project, TWRP, and OrangeFox Recovery Project

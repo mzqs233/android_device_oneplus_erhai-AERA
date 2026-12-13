@@ -1,9 +1,12 @@
 #
+# Copyright (C) 2025 The OrangeFox Recovery Project
 # Copyright (C) 2026 AERA Recovery Project contributors
+#
+# Adapted from AERA-Recovery/android_device_oneplus_dodge-AERA (Jonas Salo & Daniel Springer)
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 
-AERA_MAINTAINER := Community Port (OnePlus Pad 2 Pro)
+AERA_MAINTAINER := mzqs233
 
 # 2400x3392 portrait aspect ratio (1 : 1.4133) scaled cleanly into AERA's 1080-base units:
 # 1485 x 2099 -> 1980 x 2798 logical canvas (exact panel aspect ratio, zero stretching)
