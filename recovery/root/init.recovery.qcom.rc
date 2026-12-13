@@ -1,0 +1,72 @@
+# Copyright (c) 2017-2026 The Linux Foundation / AERA Recovery Project contributors
+# SPDX-License-Identifier: BSD-3-Clause
+
+import /init.recovery.wifi.rc
+
+on early-init
+    # Enable Qualcomm Mapper5/SnapAlloc path before the allocator starts.
+    setprop vendor.gralloc.enable_snapalloc true
+    setprop vendor.gatekeeper.disable_spu true
+    setprop vendor.gatekeeper.is_security_level_spu 0
+    start vendor.gatekeeper_default
+
+service aera-touch-rotator /system/bin/aera-touch-rotator 270
+    class core
+    seclabel u:r:recovery:s0
+    user root
+    group root input uhid
+
+service aera-graphics-allocator /vendor/bin/hw/vendor.qti.hardware.display.allocator-service
+    class hal
+    seclabel u:r:recovery:s0
+    user root
+    group root graphics
+    capabilities SYS_NICE
+
+service post-boot-script /system/bin/sh -c /vendor/bin/init.kernel.post_boot-sun_default_6_2.sh
+    user root
+    group root
+    oneshot
+    seclabel u:r:recovery:s0
+
+on early-fs
+    write /proc/sys/walt/sched_lib_name "recovery,Updater,updater,update_engine_sideload"
+    write /proc/sys/walt/sched_lib_mask_force 255
+
+on init
+    write /sys/class/backlight/panel0-backlight/brightness 1024
+    setprop sys.usb.configfs 1
+    start vendor.boot-qti
+    setprop prepdecrypt.setpatch true
+
+on property:ro.boot.usbcontroller=*
+    setprop sys.usb.controller ${ro.boot.usbcontroller}
+    wait /sys/bus/platform/devices/${ro.boot.usb.dwc3_msm:-a600000.ssusb}/mode
+    write /sys/bus/platform/devices/${ro.boot.usb.dwc3_msm:-a600000.ssusb}/mode peripheral
+    wait /sys/class/udc/${ro.boot.usbcontroller} 1
+
+on fs
+    wait /dev/block/platform/soc/${ro.boot.bootdevice}
+    symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
+    write /proc/sys/kernel/firmware_config/force_sysfs_fallback 1
+    start aera-touch-rotator
+
+on property:twrp.modules.loaded=true
+    # Mount modem firmware to bring up ADSP for PMIC battery gauge
+    mkdir /firmware
+    mount vfat /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /firmware ro
+    wait /sys/kernel/boot_adsp/ssr
+    write /sys/kernel/boot_adsp/ssr 1
+    wait /sys/class/power_supply/battery
+    start vendor.health-default
+    umount /firmware
+
+on property:ro.crypto.state=encrypted && property:ro.boot.dynamic_partitions=true
+    start prepdecrypt.vendor
+
+on property:vendor.sys.listeners.registered=true && property:vendor.aera.crypto.consumers_ready=1
+    start vendor.ssgtzd
+
+# crypto.ready is a platform property: keep its trigger in the root init context.
+on property:crypto.ready=1
+    start aera-crypto-prepare

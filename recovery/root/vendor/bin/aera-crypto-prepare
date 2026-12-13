@@ -1,0 +1,37 @@
+#!/system/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# OnePlus Pad 2 Pro (OPD2413 / erhai) uses QTI TEE (KeyMint + Gatekeeper + QSEECOM + ssgtzd)
+# with no eSE/StrongBox hardware. Mount persist and modem firmware read-only and signal ready.
+PATH=/system/bin:/sbin
+export PATH
+
+mounted() {
+    awk -v target="$1" '$5 == target { found=1 } END { exit !found }' /proc/self/mountinfo
+}
+
+fail() { echo "AERA crypto: $*" >&2; exit 1; }
+
+[ "$(getprop vendor.aera.crypto.consumers_ready)" = 1 ] && exit 0
+
+attempt=0
+while mounted /vendor || ! mounted /data || [ ! -d /data/system_de ]; do
+    attempt=$((attempt + 1))
+    [ "$attempt" -ge 600 ] && fail "metadata/vendor preparation did not finish"
+    sleep 0.05
+done
+
+slot="$(getprop ro.boot.slot_suffix)"
+case "$slot" in _a|_b|"") ;; *) fail "invalid boot slot" ;; esac
+
+mkdir -p /mnt/vendor/persist /vendor/firmware_mnt || exit 1
+if ! mounted /mnt/vendor/persist; then
+    mount -t ext4 -o ro,noload,noatime,nosuid,nodev \
+        /dev/block/by-name/persist /mnt/vendor/persist || fail "cannot mount persist read-only"
+fi
+if ! mounted /vendor/firmware_mnt; then
+    mount -t vfat -o ro,noatime,nosuid,nodev \
+        "/dev/block/by-name/modem${slot}" /vendor/firmware_mnt || fail "cannot mount modem firmware read-only"
+fi
+mount -o private none /mnt/vendor/persist || true
+mount -o private none /vendor/firmware_mnt || true
+setprop vendor.aera.crypto.consumers_ready 1

@@ -1,0 +1,14 @@
+# Charger
+ro.charger.enable_suspend=true
+
+# Gatekeeper (QTI TEE, no SPU)
+vendor.gatekeeper.disable_spu=true
+vendor.gatekeeper.is_security_level_spu=0
+
+# FUSE passthrough
+persist.sys.fuse.passthrough.enable=true
+
+# Display orientation (native 3392x2400 landscape with zero-copy Adreno 830 GPU;
+# aera-touch-rotator aligns portrait NT36536 touch coordinates by 270 deg)
+persist.twrp.rotation=0
+ro.panel.pad_orientation=90

@@ -1,0 +1,10 @@
+cc_binary {
+    name: "aera-touch-rotator",
+    srcs: ["aera_touch_rotator.c"],
+    recovery: true,
+    cflags: [
+        "-Wall",
+        "-Wextra",
+        "-O2",
+    ],
+}
