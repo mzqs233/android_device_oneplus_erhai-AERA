@@ -8,7 +8,6 @@ on early-init
     setprop vendor.gralloc.enable_snapalloc true
     setprop vendor.gatekeeper.disable_spu true
     setprop vendor.gatekeeper.is_security_level_spu 0
-    start vendor.gatekeeper_default
 
 service aera-touch-rotator /system/bin/aera-touch-rotator 270
     class core
@@ -37,6 +36,7 @@ on init
     write /sys/class/backlight/panel0-backlight/brightness 1024
     setprop sys.usb.configfs 1
     start vendor.boot-qti
+    start vendor.gatekeeper_default
     setprop prepdecrypt.setpatch true
 
 on property:ro.boot.usbcontroller=*
@@ -49,6 +49,19 @@ on fs
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
     write /proc/sys/kernel/firmware_config/force_sysfs_fallback 1
+    # Mount persist and modem firmware in root init context (u:r:init:s0)
+    # BEFORE starting qseecomd. Doing this in /vendor/etc/init/qseecomd.rc fails
+    # under enforcing u:r:vendor_init:s0 on tmpfs /mnt, causing DrmLibFs to
+    # SIGSEGV qseecomd during FBE key retrieval.
+    wait /dev/block/by-name/persist 5
+    mkdir /mnt/vendor 0755 root root
+    mkdir /mnt/vendor/persist 0771 root system
+    mount ext4 /dev/block/by-name/persist /mnt/vendor/persist ro noatime nosuid nodev noload
+    mkdir /vendor/firmware_mnt 0755 root root
+    wait /dev/block/by-name/modem${ro.boot.slot_suffix} 5
+    mount vfat /dev/block/by-name/modem${ro.boot.slot_suffix} /vendor/firmware_mnt ro noatime nosuid nodev
+    setprop vendor.aera.crypto.firmware_ready 1
+    start vendor.qseecomd
     start aera-touch-rotator
 
 on property:twrp.modules.loaded=true
